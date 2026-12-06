@@ -34,11 +34,6 @@ int calculateResult(const map<int, int>& valueCounts) {
   sort(mapVector.begin(), mapVector.end(), [](const auto& a, const auto& b) {
     return a.second < b.second;
   });
-  /*
-  for (const auto& [key, value] : mapVector) {
-    cout << key << ": " << value << "\n";
-  }
-  */
   return mapVector[0].first * mapVector[1].first * mapVector[2].first;
 }
 
