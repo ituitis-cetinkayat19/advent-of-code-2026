@@ -5,7 +5,7 @@
 #include <sstream>
 #include <memory>
 #include <algorithm>
-#include <set>
+#include <unordered_set>
 #include <numeric>
 using namespace std;
 
@@ -113,7 +113,7 @@ int applyOps(const vector<unique_ptr<Operation>>& ops, const vector<int>& select
   return result;
 }
 
-void permutateOps(const vector<unique_ptr<Operation>>& ops, const int max, vector<int> selectedOpIndices, set<int>& resultSet) {
+void permutateOps(const vector<unique_ptr<Operation>>& ops, const int max, vector<int> selectedOpIndices, unordered_set<int>& resultSet) {
   if (selectedOpIndices.size() == max) {
     resultSet.insert(applyOps(ops, selectedOpIndices));
     return;
@@ -126,7 +126,7 @@ void permutateOps(const vector<unique_ptr<Operation>>& ops, const int max, vecto
 }
 
 int calculateResult(const vector<unique_ptr<Operation>>& ops) {
-  set<int> resultSet;
+  unordered_set<int> resultSet;
   for (int i = 1; i <= 3; i++) {
     permutateOps(ops, i, {}, resultSet);
   }
