@@ -97,7 +97,7 @@ unique_ptr<Operation> getOpFromText(const string& opText) {
   if (opText.find("->") != string::npos) {
     int arrowIndex = opText.find("->");
     int firstValue = stoi(opText.substr(0, arrowIndex));
-    int secondValue = stoi(opText.substr(arrowIndex + 2, opText.size() - (arrowIndex + 2)));
+    int secondValue = stoi(opText.substr(arrowIndex + 2));
     return make_unique<Replace>(firstValue, secondValue);
   }
   if (opText.find("/") == 0) return make_unique<Divide>(stoi(opText.substr(1)));
