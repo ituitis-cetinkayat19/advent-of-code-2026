@@ -5,57 +5,15 @@
 #include <unordered_set> 
 #include <sstream>
 #include <cmath>
-#include <algorithm>
 #include <vector>
 using namespace std;
-
-/*
-neighbors:
-2 3 3 3 2
-3 4 4 4 3
-3 4 4 4 3
-3 4 4 4 3
-2 3 3 3 2
-
-degrees:
-1 1 1
-1 2 1
-1 1 1
-
-1 1 1 1 1
-1 2 2 2 1
-1 2 3 2 1
-1 2 2 2 1
-1 1 1 1 1
-
-1 1 1 1 1 1 1
-1 2 2 2 2 2 1
-1 2 3 3 3 2 1
-1 2 3 4 3 2 1
-1 2 3 3 3 2 1
-1 2 2 2 2 2 1
-1 1 1 1 1 1 1
-
-9 -> 2
-25 -> 3
-49 -> 4
-
-(sqrt(val) / 2) + 1
-3 -> 2
-5 -> 3
-7 -> 4
-
-value 2 or 3 = degree 1
-if degree not assigned and has a neighbor of degree x-1 = degree x
-*/
 
 class Node {
   public:
     unordered_set<int> neighbors;
-    int degree;
 
-    Node(const unordered_set<int>& neighbors) : neighbors(neighbors), degree(0) {}
-    Node(): degree(0) {}
+    Node(const unordered_set<int>& neighbors) : neighbors(neighbors) {}
+    Node() {}
 };
 
 void addToSetInMap(unordered_map<int, Node>& nodeMap, const int key, const int value) {
@@ -71,40 +29,44 @@ void addNeighbor(unordered_map<int, Node>& nodeMap, const int val1, const int va
   addToSetInMap(nodeMap, val2, val1);
 }
 
-bool hasNeighborWithDegree(unordered_map<int, Node>& nodeMap, const unordered_set<int>& neighbors, const int degree) {
-  return any_of(neighbors.begin(), neighbors.end(), [&nodeMap, degree](const int neighbor) {
-    return nodeMap[neighbor].degree == degree;
-  });
+int findACorner(const unordered_map<int, Node>& nodeMap) {
+  for (const auto& [key, value] : nodeMap) {
+    if (value.neighbors.size() == 2) return key;
+  }
+  return -1;
 }
 
-vector<int> updateDegrees(unordered_map<int, Node>& nodeMap, const int curDegree) {
+vector<int> findUnseenNeighbors(unordered_map<int, Node>& nodeMap, const int cur, unordered_set<int>& seenNeighbors) {
   vector<int> result;
-  if (curDegree == 1) {
-    for (auto& [key, value] : nodeMap) {
-      int neighborCount = value.neighbors.size();
-      if (neighborCount <= 3) {
-        value.degree = curDegree;
-        result.push_back(key);
-      }
-    }
-  } else {
-    for (auto& [key, value] : nodeMap) {
-      if (value.degree == 0 && hasNeighborWithDegree(nodeMap, value.neighbors, curDegree - 1)) {
-        value.degree = curDegree;
-        result.push_back(key);
-      }
+  for (const int n : nodeMap[cur].neighbors) {
+    if (seenNeighbors.find(n) == seenNeighbors.end()) {
+      result.push_back(n);
+      seenNeighbors.insert(n);
     }
   }
   return result;
 }
 
-int calculateResult(unordered_map<int, Node>& nodeMap) {
-  vector<int> lastUpdated;
-  int lastDegree = sqrt(nodeMap.size()) / 2 + 1;
-  for (int curDegree = 1; curDegree <= lastDegree; curDegree++) {
-    lastUpdated = updateDegrees(nodeMap, curDegree);
+int getCommonNeighbor(unordered_map<int, Node>& nodeMap, vector<int>& neighbors, unordered_set<int>& seenNeighbors) {
+  if (neighbors.size() != 2) return -1;
+  for (const int n : nodeMap[neighbors[0]].neighbors) {
+    unordered_set<int> otherNeighbors = nodeMap[neighbors[1]].neighbors;
+    if (seenNeighbors.find(n) == seenNeighbors.end() && otherNeighbors.find(n) != otherNeighbors.end())
+      return n;
   }
-  return lastUpdated.size() == 1 ? lastUpdated[0] : -1;
+  return -1;
+}
+
+int calculateResult(unordered_map<int, Node>& nodeMap) {
+  int cur = findACorner(nodeMap);
+  int lastDegree = sqrt(nodeMap.size()) / 2;
+  unordered_set<int> seenNeighbors = {cur};
+  for (int i = 0; i < lastDegree; i++) {
+    vector<int> newNeighbors = findUnseenNeighbors(nodeMap, cur, seenNeighbors);
+    cur = getCommonNeighbor(nodeMap, newNeighbors, seenNeighbors);
+    seenNeighbors.insert(cur);
+  }
+  return cur;
 }
 
 int main() {
