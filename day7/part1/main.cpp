@@ -21,25 +21,29 @@ class Input {
     Input() {}
     Input(const InputType type, const pair<int, int>& fromCoordinates, const string& fromLocation) : type(type), fromCoordinates(fromCoordinates), fromLocation(fromLocation) {}
     Input(const InputType type, const pair<string, string>& betweenLocations) : type(type), betweenLocations(betweenLocations) {}
+    pair<int, int> findInputCoordinates(unordered_map<string, pair<int, int>>& locationCords, unordered_map<string, vector<Input>>& inputMap, const string& target) const;
 };
 
 pair<int, int> findCoordinates(unordered_map<string, pair<int, int>>& locationCords, unordered_map<string, vector<Input>>& inputMap, const string& target) {
   if (locationCords.find(target) != locationCords.end()) return locationCords[target];
   for (const Input& input : inputMap[target]) {
-    if (input.type == FROM) {
-      pair<int, int> fromLocationCords = findCoordinates(locationCords, inputMap, input.fromLocation);
-      pair<int, int> result = {fromLocationCords.first + input.fromCoordinates.first, fromLocationCords.second + input.fromCoordinates.second};
-      locationCords[target] = result;
-      return result;
-    } else {
-      pair<int, int> firstCords = findCoordinates(locationCords, inputMap, input.betweenLocations.first);
-      pair<int, int> secondCords = findCoordinates(locationCords, inputMap, input.betweenLocations.second);
-      pair<int, int> result = {(firstCords.first + secondCords.first) / 2, (firstCords.second + secondCords.second) / 2};
-      locationCords[target] = result;
-      return result;
-    }
+    return input.findInputCoordinates(locationCords, inputMap, target);
   }
   return {-1, -1};
+}
+
+pair<int, int> Input::findInputCoordinates(unordered_map<string, pair<int, int>>& locationCords, unordered_map<string, vector<Input>>& inputMap, const string& target) const {
+  pair<int, int> result;
+  if (type == FROM) {
+    pair<int, int> fromLocationCords = findCoordinates(locationCords, inputMap, fromLocation);
+    result = {fromLocationCords.first + fromCoordinates.first, fromLocationCords.second + fromCoordinates.second};
+  } else {
+    pair<int, int> firstCords = findCoordinates(locationCords, inputMap, betweenLocations.first);
+    pair<int, int> secondCords = findCoordinates(locationCords, inputMap, betweenLocations.second);
+    result = {(firstCords.first + secondCords.first) / 2, (firstCords.second + secondCords.second) / 2};
+  }
+  locationCords[target] = result;
+  return result;
 }
 
 pair<int, int> calculateResult(unordered_map<string, pair<int, int>>& locationCords, unordered_map<string, vector<Input>>& inputMap) {
@@ -59,7 +63,7 @@ void readWords(stringstream& ss, const int count, string& word) {
 
 int main() {
   string lineText;
-  ifstream InputFile("input.txt");
+  ifstream InputFile("test-input.txt");
   unordered_map<string, pair<int, int>> locationCords;
   unordered_map<string, vector<Input>> inputMap;
   while (getline(InputFile, lineText)) {
